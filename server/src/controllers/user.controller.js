@@ -291,7 +291,7 @@ export const verifyEmail = asyncHandler(async (req, res) => {
   if (!user) throw new ApiError(404, "User not found");
 
   if (
-    user.verifyOtp !== String(otp) ||
+    user.verifyOtp !== String(otp).trim() ||
     user.verifyOtpExpireAt < Date.now()
   ) {
     throw new ApiError(400, "Invalid or expired OTP");
@@ -343,7 +343,7 @@ export const resetPassword = asyncHandler(async (req, res) => {
   const user = await User.findOne({ email });
   if (!user) throw new ApiError(404, "User not found");
 
-  if (user.resetOtp !== otp || user.resetOtpExpireAt < Date.now()) {
+  if (user.resetOtp !== String(otp).trim() || user.resetOtpExpireAt < Date.now()) {
     throw new ApiError(400, "Invalid or expired OTP");
   }
 

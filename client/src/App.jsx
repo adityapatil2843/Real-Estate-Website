@@ -10,10 +10,10 @@ import Testimonial from "./components/Testimonial.jsx";
 import Contact from "./components/Contact.jsx";
 import Footer from "./components/Footer.jsx";
 
-import Login from "./pages/Login.jsx";
-import Signup from "./pages/SignUp.jsx";
-import EmailVerify from "./pages/EmailVerify.jsx";
-import ResetPassword from "./pages/ResetPassword.jsx";
+import Login from "./features/auth/pages/Login.jsx";
+import Signup from "./features/auth/pages/SignUp.jsx";
+import EmailVerify from "./features/auth/pages/EmailVerify.jsx";
+import ResetPassword from "./features/auth/pages/ResetPassword.jsx";
 import Post from "./pages/Post.jsx";
 import PropertyList from "./pages/PropertyList.jsx";
 import PropertyDetail from "./pages/PropertyDetail.jsx";
@@ -77,6 +77,7 @@ const App = () => {
             <Route index element={<OwnerDashboard />} />
             <Route path="properties" element={<OwnerProperties />} />
             <Route path="properties/add" element={<AddProperty />} />
+            <Route path="properties/edit/:id" element={<AddProperty />} />
             <Route path="bookings" element={<OwnerBookings />} />
             <Route path="reviews" element={<OwnerReviews />} />
             <Route path="earnings" element={<OwnerEarnings />} />

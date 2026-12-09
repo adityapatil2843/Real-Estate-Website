@@ -43,7 +43,7 @@ const Tourists = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
-              {adminTourists && adminTourists.length > 0 ? adminTourists.map((tourist, i) => (
+              {adminTourists && adminTourists.length > 0 ? adminTourists.map((tourist) => (
                 <tr key={tourist._id} className="hover:bg-gray-50">
                   <td className="px-6 py-4 font-medium text-gray-900">{tourist.name}</td>
                   <td className="px-6 py-4 text-gray-600">{tourist.email}</td>

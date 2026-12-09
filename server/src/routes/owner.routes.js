@@ -23,12 +23,29 @@ ownerRoutes.use(protectOwner);
 ownerRoutes.get("/dashboard", getOwnerDashboard);
 
 // Properties
-ownerRoutes.post("/properties", upload.fields([
+const propertyUpload = upload.fields([
   { name: "images", maxCount: 4 },
-  { name: "video", maxCount: 1 }
-]), createProperty);
+  { name: "video", maxCount: 1 },
+  { name: "pdf", maxCount: 1 }
+]);
+
+ownerRoutes.post("/properties", (req, res, next) => {
+  propertyUpload(req, res, (err) => {
+    if (err) {
+      return res.status(400).json({ success: false, message: err.message || "File upload error" });
+    }
+    next();
+  });
+}, createProperty);
 ownerRoutes.get("/properties", getOwnerProperties);
-ownerRoutes.put("/properties/:propertyId", updateProperty);
+ownerRoutes.put("/properties/:propertyId", (req, res, next) => {
+  propertyUpload(req, res, (err) => {
+    if (err) {
+      return res.status(400).json({ success: false, message: err.message || "File upload error" });
+    }
+    next();
+  });
+}, updateProperty);
 ownerRoutes.delete("/properties/:propertyId", deleteProperty);
 
 // Bookings

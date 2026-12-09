@@ -1,13 +1,42 @@
-import React, { useState, useContext } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useState, useContext, useEffect } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { AppContent } from "../../context/AppContext.jsx";
 
+const mapPropertyToForm = (property) => {
+  const amenities = Array.isArray(property?.amenities) ? property.amenities : [];
+  return {
+    title: property?.title || "",
+    type: (property?.type || "villa").toLowerCase(),
+    area: property?.location?.area || "Near Bhushi Dam",
+    address: property?.location?.address || "",
+    maxGuests: property?.capacity?.total ?? property?.capacity?.adults ?? 1,
+    bedrooms: property?.bedrooms ?? 1,
+    bathrooms: property?.bathrooms ?? 1,
+    priceWeekday: property?.price?.perNight ?? "",
+    priceWeekend: property?.price?.weekend ?? "",
+    pricePeak: property?.price?.peak ?? "",
+    securityDeposit: property?.price?.securityDeposit ?? "",
+    cleaningFee: property?.price?.cleaningFee ?? "",
+    checkIn: property?.checkIn || "13:00",
+    checkOut: property?.checkOut || "11:00",
+    smokingAllowed: amenities.includes("Smoking Allowed"),
+    petsAllowed: amenities.includes("Pets Allowed"),
+    bachelorsAllowed: amenities.includes("Bachelors Allowed"),
+    description: property?.description || "",
+    image1: "", image2: "", image3: "", image4: "", videoURL: "",
+  };
+};
+
 const AddProperty = () => {
   const { backendUri } = useContext(AppContent);
   const navigate = useNavigate();
+  const { id } = useParams();
+  const isEditMode = Boolean(id);
   const [loading, setLoading] = useState(false);
+  const [fetching, setFetching] = useState(false);
+  const [fetchError, setFetchError] = useState("");
 
   const [formData, setFormData] = useState({
     title: "",
@@ -36,10 +65,42 @@ const AddProperty = () => {
     image2: null,
     image3: null,
     image4: null,
-    video: null
+    video: null,
+    pdf: null
   });
 
   const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    if (!isEditMode) return;
+    let isMounted = true;
+    const fetchProperty = async () => {
+      try {
+        setFetching(true);
+        setFetchError("");
+        const { data } = await axios.get(`${backendUri}/api/property/${id}`, {
+          withCredentials: true,
+        });
+        const property = data?.data || data?.property || data;
+        if (!property || !property._id) {
+          throw new Error("Property not found");
+        }
+        if (isMounted) {
+          setFormData(mapPropertyToForm(property));
+        }
+      } catch (error) {
+        if (isMounted) {
+          const errMsg = error.response?.data?.message || error.message || "Failed to load property";
+          setFetchError(errMsg);
+          toast.error(errMsg);
+        }
+      } finally {
+        if (isMounted) setFetching(false);
+      }
+    };
+    fetchProperty();
+    return () => { isMounted = false; };
+  }, [id, isEditMode, backendUri]);
 
   const handleChange = (e) => {
     const { name, value, type, checked, files: targetFiles } = e.target;
@@ -74,6 +135,8 @@ const AddProperty = () => {
           adults: Number(formData.maxGuests),
           total: Number(formData.maxGuests),
         },
+        bedrooms: Number(formData.bedrooms) || 0,
+        bathrooms: Number(formData.bathrooms) || 0,
         price: {
           perNight: Number(formData.priceWeekday),
           cleaningFee: Number(formData.cleaningFee) || 0,
@@ -85,6 +148,26 @@ const AddProperty = () => {
         ]
       };
 
+      if (isEditMode) {
+        const updatePayload = new FormData();
+        updatePayload.append("propertyData", JSON.stringify(propertyDataObject));
+        if (files.pdf) updatePayload.append("pdf", files.pdf);
+
+        const { data } = await axios.put(
+          `${backendUri}/api/owner/properties/${id}`,
+          updatePayload,
+          {
+            withCredentials: true,
+            headers: { "Content-Type": "multipart/form-data" }
+          }
+        );
+        if (data.success) {
+          toast.success("Property updated successfully!");
+          navigate("/owner/properties");
+        }
+        return;
+      }
+
       // Append JSON data
       formPayload.append("propertyData", JSON.stringify(propertyDataObject));
 
@@ -94,6 +177,7 @@ const AddProperty = () => {
       if (files.image3) formPayload.append("images", files.image3);
       if (files.image4) formPayload.append("images", files.image4);
       if (files.video) formPayload.append("video", files.video);
+      if (files.pdf) formPayload.append("pdf", files.pdf);
 
       const { data } = await axios.post(
         `${backendUri}/api/owner/properties`,
@@ -128,11 +212,34 @@ const AddProperty = () => {
     }
   };
 
+  if (isEditMode && fetching) {
+    return (
+      <div className="max-w-4xl p-6 text-gray-600">Loading property details...</div>
+    );
+  }
+
+  if (isEditMode && fetchError) {
+    return (
+      <div className="max-w-4xl p-6">
+        <div className="p-4 rounded-md mb-4 bg-red-50 text-red-800 border border-red-200">
+          {fetchError}
+        </div>
+        <Link to="/owner/properties" className="text-sm font-medium text-indigo-600 hover:text-indigo-800">
+          &larr; Back to Properties
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-4xl max-w-full">
       <Link to="/owner/properties" className="text-sm font-medium text-indigo-600 hover:text-indigo-800 mb-6 inline-block">
         &larr; Back to Properties
       </Link>
+
+      <h2 className="text-2xl font-bold text-gray-900 mb-6">
+        {isEditMode ? "Edit Property" : "Add New Property"}
+      </h2>
 
       {message && (
         <div className={`p-4 rounded-md mb-6 font-medium ${message.includes("Error") ? "bg-red-50 text-red-800 border border-red-200" : "bg-green-50 text-green-800 border border-green-200"}`}>
@@ -293,9 +400,25 @@ const AddProperty = () => {
           <p className="mt-2 text-xs text-gray-500 italic">* Properties with media have a 70% higher booking rate.</p>
         </div>
 
+        <div className="bg-white p-6 rounded-lg border border-gray-200 shadow-sm">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">Property PDF</h3>
+            <input
+              type="file"
+              name="pdf"
+              accept="application/pdf,.pdf"
+              onChange={handleChange}
+              className="w-full px-3 py-1.5 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 cursor-pointer"
+            />
+            <p className="mt-2 text-xs text-gray-500">
+              Upload a PDF up to 5 MB. It will be saved with this property when you submit the form.
+            </p>
+          </div>
+
         <div className="flex justify-end pt-4">
           <button type="submit" disabled={loading} className="px-6 py-2.5 bg-indigo-600 text-white font-medium rounded-md hover:bg-indigo-700 transition shadow-sm disabled:opacity-50">
-            {loading ? "Submitting..." : "Submit for Review"}
+            {isEditMode
+              ? (loading ? "Updating..." : "Update Property")
+              : (loading ? "Submitting..." : "Create Property")}
           </button>
         </div>
 

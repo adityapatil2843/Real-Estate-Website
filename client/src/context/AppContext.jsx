@@ -2,6 +2,7 @@ import { createContext, useEffect, useState } from "react";
 import axios from "axios";
 import { toast } from "react-toastify";
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const AppContent = createContext();
 
 export const AppContextProvider = (props) => {
@@ -36,7 +37,7 @@ export const AppContextProvider = (props) => {
       } else {
         setIsLoggedIn(false);
       }
-    } catch (error) {
+    } catch {
       setIsLoggedIn(false);
     }
   };
@@ -56,7 +57,7 @@ export const AppContextProvider = (props) => {
       } else {
         toast.error("error 1: in context related to token");
       }
-    } catch (error) {
+    } catch {
         toast.error("error 2: data nahi mil raha context mein");
     }
   };
@@ -73,21 +74,21 @@ export const AppContextProvider = (props) => {
     try {
       const { data } = await axios.get(backendUri + "/api/admin/metrics");
       if (data.success) setAdminMetrics(data.data);
-    } catch (err) { console.error("Metrics DB Error"); }
+    } catch { console.error("Metrics DB Error"); }
   };
 
   const getAdminOwners = async () => {
     try {
       const { data } = await axios.get(backendUri + "/api/admin/owners");
       if (data.success) setAdminOwners(data.data);
-    } catch (err) { console.error("Owners DB Error"); }
+    } catch { console.error("Owners DB Error"); }
   };
 
   const getAdminListings = async () => {
     try {
       const { data } = await axios.get(backendUri + "/api/admin/listings");
       if (data.success) setAdminListings(data.data);
-    } catch (err) { console.error("Listings DB Error"); }
+    } catch { console.error("Listings DB Error"); }
   };
 
   const getAdminListingDetails = async (id) => {
@@ -95,7 +96,7 @@ export const AppContextProvider = (props) => {
       const { data } = await axios.get(`${backendUri}/api/admin/listings/${id}`);
       if (data.success) return data.data;
       return null;
-    } catch (err) { 
+    } catch { 
       console.error("Listing Details Error");
       toast.error("Failed to load property details");
       return null;
@@ -106,21 +107,21 @@ export const AppContextProvider = (props) => {
     try {
       const { data } = await axios.get(backendUri + "/api/admin/bookings");
       if (data.success) setAdminBookings(data.data);
-    } catch (err) { console.error("Bookings DB Error"); }
+    } catch { console.error("Bookings DB Error"); }
   };
 
   const getAdminTourists = async () => {
     try {
       const { data } = await axios.get(backendUri + "/api/admin/tourists");
       if (data.success) setAdminTourists(data.data);
-    } catch (err) { console.error("Tourists DB Error"); }
+    } catch { console.error("Tourists DB Error"); }
   };
 
   const getAdminReviews = async () => {
     try {
       const { data } = await axios.get(backendUri + "/api/admin/reviews");
       if (data.success) setAdminReviews(data.data);
-    } catch (err) { console.error("Reviews DB Error"); }
+    } catch { console.error("Reviews DB Error"); }
   };
 
   // ✅ Admin Actions (Status Updates & Payouts)

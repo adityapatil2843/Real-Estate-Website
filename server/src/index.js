@@ -5,19 +5,18 @@ import userRouter from "./routes/user.router.js";
 import adminRoutes from "./routes/admin.router.js";
 import ownerRoutes from "./routes/owner.routes.js";
 import propertyListrouter from "./routes/propertyList.router.js"
+import chatRoutes from "./routes/chat.routes.js";
 import connectToDB from "./db/db.js";
 import dotenv from 'dotenv';
 dotenv.config()
 
 const app = express();
 
-// Trust reverse proxy (essential for Render / Cloudflare to handle secure cookies properly)
 app.set("trust proxy", 1);
 
 app.use(express.json());
 app.use(cookieParser());
 
-// Dynamic CORS configuration for local development and Vercel production
 const configuredClientUrls = process.env.CLIENT_URL
   ? process.env.CLIENT_URL.split(",").map((url) => url.trim().replace(/\/$/, ""))
   : [];
@@ -27,17 +26,13 @@ const localOrigins = ["http://localhost:5173", "http://localhost:5174", "http://
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (e.g. mobile apps, curl, server-to-server)
       if (!origin) return callback(null, true);
 
       const isAllowed =
-        localOrigins.includes(origin) ||
-        configuredClientUrls.includes(origin) ||
-        origin.endsWith(".vercel.app");
+        (process.env.NODE_ENV !== "production" && localOrigins.includes(origin)) ||
+        configuredClientUrls.includes(origin);
 
-      if (isAllowed) {
-        return callback(null, true);
-      }
+      if (isAllowed) return callback(null, true);
       return callback(new Error(`CORS blocked for origin: ${origin}`));
     },
     credentials: true,
@@ -60,6 +55,7 @@ app.use("/api/auth", userRouter);
 app.use("/api/owner", ownerRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/property", propertyListrouter);
+app.use("/api/chat", chatRoutes);
 
 const PORT = process.env.PORT || 5000;
 

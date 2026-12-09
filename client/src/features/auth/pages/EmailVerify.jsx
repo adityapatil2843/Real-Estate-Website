@@ -1,25 +1,26 @@
 import React, { useState, useContext } from "react";
-import { assets } from "../assets/assets";
+import { assets } from "../../../assets/assets";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { toast } from "react-toastify";
-import { AppContent } from "../context/AppContext";
+import { AppContent } from "../../../context/AppContext";
 
-const ResetPassword = () => {
+const EmailVerify = () => {
   const navigate = useNavigate();
-  const { backendUri } = useContext(AppContent);
+  const { backendUri, getUserData } = useContext(AppContent);
 
   const [step, setStep] = useState(1);
-  const [email, setEmail] = useState("");
   const [otp, setOtp] = useState("");
-  const [newPassword, setNewPassword] = useState("");
 
-  const handleEmailSubmit = async (e) => {
+  // STEP 1 → Send OTP
+  const handleSendOtp = async (e) => {
     try {
       e.preventDefault();
+
       const { data } = await axios.post(
-        backendUri + "/api/auth/send-reset-otp",
-        { email }
+        backendUri + "/api/auth/send-verify-otp",
+        {},
+        { withCredentials: true }
       );
 
       if (data.success) {
@@ -33,17 +34,21 @@ const ResetPassword = () => {
     }
   };
 
-  const handleResetSubmit = async (e) => {
+  // STEP 2 → Verify OTP
+  const handleVerify = async (e) => {
     try {
       e.preventDefault();
+
       const { data } = await axios.post(
-        backendUri + "/api/auth/reset-password",
-        { email, otp, newPassword }
+        backendUri + "/api/auth/verify-account",
+        { otp },
+        { withCredentials: true }
       );
 
       if (data.success) {
         toast.success(data.message);
-        navigate("/login");
+        await getUserData(); // refresh user
+        navigate("/");
       } else {
         toast.error(data.message);
       }
@@ -63,35 +68,23 @@ const ResetPassword = () => {
 
       <div className="bg-white p-8 rounded-xl shadow-xl w-full max-w-md">
         <h2 className="text-2xl font-bold text-center mb-2">
-          Reset Password
+          Verify Email
         </h2>
 
         <p className="text-gray-500 text-center mb-6">
           {step === 1
-            ? "Enter your email to receive OTP"
-            : "Enter OTP and new password"}
+            ? "Click below to receive verification OTP"
+            : "Enter OTP to verify your account"}
         </p>
 
         {step === 1 ? (
-          <form onSubmit={handleEmailSubmit} className="space-y-4">
-            <div className="flex items-center border rounded-lg px-3 py-2">
-              <img src={assets.mail_icon} alt="" className="w-5 mr-2" />
-              <input
-                type="email"
-                required
-                placeholder="Enter email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full outline-none"
-              />
-            </div>
-
+          <form onSubmit={handleSendOtp} className="space-y-4">
             <button className="w-full py-2.5 rounded-full bg-black text-white hover:scale-105 transition">
               Send OTP
             </button>
           </form>
         ) : (
-          <form onSubmit={handleResetSubmit} className="space-y-4">
+          <form onSubmit={handleVerify} className="space-y-4">
             <div className="border rounded-lg px-3 py-2">
               <input
                 type="text"
@@ -103,20 +96,8 @@ const ResetPassword = () => {
               />
             </div>
 
-            <div className="flex items-center border rounded-lg px-3 py-2">
-              <img src={assets.lock_icon} alt="" className="w-5 mr-2" />
-              <input
-                type="password"
-                required
-                placeholder="New password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full outline-none"
-              />
-            </div>
-
             <button className="w-full py-2.5 rounded-full bg-black text-white hover:scale-105 transition">
-              Reset Password
+              Verify Account
             </button>
           </form>
         )}
@@ -132,4 +113,4 @@ const ResetPassword = () => {
   );
 };
 
-export default ResetPassword;
+export default EmailVerify;

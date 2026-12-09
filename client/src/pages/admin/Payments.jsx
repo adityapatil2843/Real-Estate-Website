@@ -68,7 +68,7 @@ const Payments = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
-              {pendingPayouts.map((payout, i) => (
+              {pendingPayouts.map((payout) => (
                 <tr key={payout._id} className="hover:bg-gray-50">
                   <td className="px-6 py-4 font-medium text-gray-900">{payout.property?.owner?.name || "Unknown Owner"}</td>
                   <td className="px-6 py-4 text-gray-600">{payout._id.slice(-6).toUpperCase()}</td>
@@ -108,7 +108,7 @@ const Payments = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
-              {refundRequests.map((refund, i) => (
+              {refundRequests.map((refund) => (
                 <tr key={refund._id} className="hover:bg-gray-50">
                   <td className="px-6 py-4 font-medium text-gray-900">{refund.tourist?.name || "Unknown"}</td>
                   <td className="px-6 py-4 text-gray-600">{refund._id.slice(-6).toUpperCase()}</td>

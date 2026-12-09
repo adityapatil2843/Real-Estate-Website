@@ -21,8 +21,19 @@ const storage = multer.diskStorage({
   }
 });
 
+const fileFilter = (req, file, cb) => {
+  if (file.fieldname === "pdf") {
+    const ext = path.extname(file.originalname || "").toLowerCase();
+    if (file.mimetype !== "application/pdf" || ext !== ".pdf") {
+      return cb(new Error("Invalid PDF file. Only .pdf files with application/pdf MIME type are allowed."));
+    }
+  }
+  cb(null, true);
+};
+
 const upload = multer({
   storage,
+  fileFilter,
 });
 
 export default upload;

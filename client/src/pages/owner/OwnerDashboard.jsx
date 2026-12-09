@@ -51,7 +51,7 @@ const OwnerDashboard = () => {
         toast.success(`Booking ${status}`);
         fetchDashboardData(); // Refresh
       }
-    } catch (error) {
+    } catch {
       toast.error("Failed to update status");
     }
   };

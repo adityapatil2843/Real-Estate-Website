@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import StatusBadge from "../../components/owner/StatusBadge";
 import { AppContent } from "../../context/AppContext";
 import axios from "axios";
@@ -6,6 +7,7 @@ import { toast } from "react-toastify";
 
 const OwnerProperties = () => {
   const { backendUri } = useContext(AppContent);
+  const navigate = useNavigate();
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -33,8 +35,7 @@ const OwnerProperties = () => {
   };
 
   const handleEdit = (id) => {
-    // TODO: Redirect to edit page
-    console.log(`Edit property: ${id}`);
+    navigate(`/owner/properties/edit/${id}`);
   };
 
   const handleDelete = async (id) => {

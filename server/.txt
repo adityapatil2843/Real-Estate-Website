@@ -1,0 +1,83 @@
+Demo property को realistic और complete रखो:
+
+### Property details
+
+- **Title:** Rosewood Hills Villa
+- **Type:** Villa
+- **City:** Lonavala
+- **Area:** Fariyas Road
+- **Address:** Near Bhushi Dam, Lonavala
+- **Description:** Peaceful 3-bedroom villa with valley views, private garden, and modern amenities.
+- **Guests:** 6
+- **Adults:** 6
+- **Children:** 2
+- **Bedrooms:** 3
+- **Bathrooms:** 2
+- **Weekday price:** ₹8,500/night
+- **Weekend price:** ₹11,000/night
+- **Cleaning fee:** ₹1,000
+- **Amenities:**
+  - Wi-Fi
+  - Parking
+  - Private garden
+  - BBQ area
+  - Swimming pool
+  - Pets Allowed
+  - Bachelors Allowed
+
+### PDF rules में डालो
+
+- Pets are allowed with prior approval.
+- A refundable pet deposit of ₹1,000 is required.
+- Check-in is at 1:00 PM.
+- Check-out is at 11:00 AM.
+- Smoking is not allowed inside the villa.
+- Outside visitors are allowed until 9:00 PM.
+- Parties and loud music are not allowed.
+- Parking is available for two cars.
+- Guests must carry a valid government ID.
+- Cooking is allowed in the kitchen.
+- Alcohol is allowed only for guests above 21 years.
+- Maximum occupancy is 6 guests.
+
+### Video में पूछने वाले questions
+
+Database-related questions:
+
+1. How many guests can stay at the villa?
+2. How many bedrooms and bathrooms are there?
+3. What is the price per night?
+4. Where is the property located?
+5. Is parking available?
+6. What amenities does the property offer?
+
+PDF-rule questions:
+
+7. Are pets allowed?
+8. Is smoking allowed inside?
+9. What are the check-in and check-out times?
+10. Are parties allowed?
+11. Can outside visitors come?
+12. Is cooking allowed?
+13. Is alcohol allowed?
+14. Is there a pet deposit?
+
+सबसे अच्छा demo sequence:
+
+```text
+How many bedrooms are there?
+Are pets allowed?
+What is the pet deposit?
+What time is check-in?
+Are parties allowed?
+What is the price per night?
+What is the cancellation policy?
+```
+
+आखिरी question का answer ideally होना चाहिए:
+
+```text
+This information is not available for this property.
+```
+
+इससे recruiter को दिखेगा कि तुम्हारा system database details, PDF rules और “information unavailable” fallback—तीनों handle करता है।

@@ -1,9 +1,9 @@
 import React, { useState, useContext } from "react";
-import { assets } from "../assets/assets";
+import { assets } from "../../../assets/assets";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { toast } from "react-toastify";
-import { AppContent } from "../context/AppContext";
+import { AppContent } from "../../../context/AppContext";
 
 const Signup = () => {
   const navigate = useNavigate();

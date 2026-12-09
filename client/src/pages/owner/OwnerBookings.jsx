@@ -43,7 +43,7 @@ const OwnerBookings = () => {
         toast.success(`Booking ${status}`);
         fetchBookings(); // Refresh
       }
-    } catch (error) {
+    } catch {
       toast.error("Failed to update status");
     }
   };

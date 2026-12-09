@@ -38,7 +38,7 @@ const Bookings = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
-              {adminBookings && adminBookings.length > 0 ? adminBookings.map((booking, i) => (
+              {adminBookings && adminBookings.length > 0 ? adminBookings.map((booking) => (
                 <tr key={booking._id} className="hover:bg-gray-50">
                   <td className="px-6 py-4 font-medium text-gray-900">{booking._id.slice(-6).toUpperCase()}</td>
                   <td className="px-6 py-4 text-gray-600">{booking.property?.title || "N/A"}</td>

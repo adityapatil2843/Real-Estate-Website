@@ -3,9 +3,7 @@ import AdminLayout from "../../components/admin/AdminLayout";
 import { Badge } from "../../components/admin/Badge";
 import { Plus, X, User, Home, MapPin, Users, Check, AlertCircle, Info, Phone, Mail } from "lucide-react";
 import { AppContent } from "../../context/AppContext";
-import axios from "axios";
-import { toast } from "react-toastify";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
 
 const Listings = () => {
   const { adminListings, getAdminListings, getAdminListingDetails, updateAdminListingStatus } = useContext(AppContent);

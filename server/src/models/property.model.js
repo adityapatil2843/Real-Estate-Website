@@ -28,6 +28,18 @@ const propertySchema = new mongoose.Schema({
     total: { type: Number, required: true }
   },
 
+  bedrooms: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
+
+  bathrooms: {
+    type: Number,
+    default: 0,
+    min: 0
+  },
+
   price: {
     perNight: { type: Number, required: true, min: 0 },
     cleaningFee: { type: Number, default: 0, min: 0 }
@@ -76,6 +88,23 @@ const propertySchema = new mongoose.Schema({
   video: {
     type: String,
     default: ""
+  },
+
+  pdf: {
+    documentId: { type: String },
+    data: { type: Buffer, select: false },
+    originalName: { type: String },
+    contentType: { type: String },
+    size: { type: Number },
+    uploadedAt: { type: Date },
+    rawText: { type: String, select: false },
+    cleanedText: { type: String, select: false },
+    extractionStatus: {
+      type: String,
+      enum: ["pending", "completed", "failed", "needs_ocr"]
+    },
+    extractionError: { type: String },
+    extractedAt: { type: Date }
   },
 
   status: { 

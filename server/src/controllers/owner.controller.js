@@ -1,8 +1,14 @@
+import fs from "fs";
 import Property from "../models/property.model.js";
 import Booking from "../models/booking.model.js";
 import Review from "../models/review.model.js";
 import User from "../models/user.model.js";
 import Owner from "../models/owner.model.js";
+import {
+  processPropertyPdf,
+  chunkPropertyDocument,
+  embedDocumentChunks,
+} from "../services/documentProcessing.service.js";
 
 export const getOwnerDashboard = async (req, res) => {
   try {
@@ -82,8 +88,40 @@ import { uploadOnCloudinary } from "../utils/cloudinary.js";
 
 export const createProperty = async (req, res) => {
   try {
+    if (!req.owner?._id) {
+      return res.status(401).json({ success: false, message: "Owner authentication required" });
+    }
+
     // Parse the stringified 'propertyData' from the MultiPart form
     const propertyData = req.body.propertyData ? JSON.parse(req.body.propertyData) : {};
+    propertyData.owner = req.owner._id;
+
+    // Process PDF (optional, max 5 MB, %PDF signature check)
+    let uploadedPdfBuffer = null;
+    if (req.files && req.files.pdf && req.files.pdf[0]) {
+      const pdfFile = req.files.pdf[0];
+      const maxPdfSize = 5 * 1024 * 1024;
+      if (pdfFile.size > maxPdfSize) {
+        await fs.promises.unlink(pdfFile.path).catch(() => {});
+        return res.status(400).json({ success: false, message: "PDF file size must not exceed 5 MB" });
+      }
+      const pdfBuffer = await fs.promises.readFile(pdfFile.path);
+      await fs.promises.unlink(pdfFile.path).catch(() => {});
+
+      if (pdfBuffer.subarray(0, 4).toString("ascii") !== "%PDF") {
+        return res.status(400).json({ success: false, message: "Invalid PDF file signature" });
+      }
+
+      uploadedPdfBuffer = pdfBuffer;
+      propertyData.pdf = {
+        data: pdfBuffer,
+        originalName: pdfFile.originalname,
+        contentType: pdfFile.mimetype,
+        size: pdfFile.size,
+        uploadedAt: new Date(),
+        extractionStatus: "pending",
+      };
+    }
     
     // Process Images
     if (req.files && req.files.images) {
@@ -113,8 +151,29 @@ export const createProperty = async (req, res) => {
     
     const newProperty = new Property(propertyData);
     const savedProperty = await newProperty.save();
+
+    let responseProperty = savedProperty;
+    if (uploadedPdfBuffer) {
+      const pdfResult = await processPropertyPdf({
+        propertyId: savedProperty._id,
+        pdfBuffer: uploadedPdfBuffer,
+      });
+      if (pdfResult.success && pdfResult.extractionStatus === "completed") {
+        const chunkResult = await chunkPropertyDocument({
+          propertyId: savedProperty._id,
+          documentId: pdfResult.documentId,
+        });
+        if (chunkResult.success) {
+          await embedDocumentChunks({
+            propertyId: savedProperty._id,
+            documentId: chunkResult.documentId,
+          });
+        }
+      }
+      responseProperty = await Property.findById(savedProperty._id);
+    }
     
-    res.status(201).json({ success: true, data: savedProperty });
+    res.status(201).json({ success: true, data: responseProperty });
   } catch (error) {
     console.error("Property Creation Error:", error);
     res.status(500).json({ message: error.message || "Failed to create property" });
@@ -135,13 +194,66 @@ export const getOwnerProperties = async (req, res) => {
 export const updateProperty = async (req, res) => {
   try {
     const propertyId = req.params.propertyId;
-    const updateData = req.body;
+    const property = await Property.findOne({ _id: propertyId, owner: req.owner._id });
+    if (!property) {
+      return res.status(404).json({ success: false, message: "Property not found or not owned by you" });
+    }
+
+    const updateData = req.body.propertyData
+      ? JSON.parse(req.body.propertyData)
+      : req.body;
+
+    let uploadedPdfBuffer = null;
+    if (req.files?.pdf?.[0]) {
+      const pdfFile = req.files.pdf[0];
+      const maxPdfSize = 5 * 1024 * 1024;
+      if (pdfFile.size > maxPdfSize) {
+        await fs.promises.unlink(pdfFile.path).catch(() => {});
+        return res.status(400).json({ success: false, message: "PDF file size must not exceed 5 MB" });
+      }
+      const pdfBuffer = await fs.promises.readFile(pdfFile.path);
+      await fs.promises.unlink(pdfFile.path).catch(() => {});
+
+      if (pdfBuffer.subarray(0, 4).toString("ascii") !== "%PDF") {
+        return res.status(400).json({ success: false, message: "Invalid PDF file signature" });
+      }
+
+      uploadedPdfBuffer = pdfBuffer;
+      updateData.pdf = {
+        data: pdfBuffer,
+        originalName: pdfFile.originalname,
+        contentType: pdfFile.mimetype,
+        size: pdfFile.size,
+        uploadedAt: new Date(),
+        extractionStatus: "pending",
+      };
+    }
     
-    const updatedProperty = await Property.findByIdAndUpdate(
+    let updatedProperty = await Property.findByIdAndUpdate(
       propertyId,
       { $set: updateData },
       { new: true }
     );
+
+    if (uploadedPdfBuffer) {
+      const pdfResult = await processPropertyPdf({
+        propertyId: updatedProperty._id,
+        pdfBuffer: uploadedPdfBuffer,
+      });
+      if (pdfResult.success && pdfResult.extractionStatus === "completed") {
+        const chunkResult = await chunkPropertyDocument({
+          propertyId: updatedProperty._id,
+          documentId: pdfResult.documentId,
+        });
+        if (chunkResult.success) {
+          await embedDocumentChunks({
+            propertyId: updatedProperty._id,
+            documentId: chunkResult.documentId,
+          });
+        }
+      }
+      updatedProperty = await Property.findById(updatedProperty._id);
+    }
     
     res.status(200).json({ success: true, data: updatedProperty });
   } catch (error) {

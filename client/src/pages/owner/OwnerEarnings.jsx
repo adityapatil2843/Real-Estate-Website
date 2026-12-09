@@ -29,12 +29,6 @@ const OwnerEarnings = () => {
   }, []);
 
   const formatMoney = (amount) => `₹${(amount || 0).toLocaleString('en-IN')}`;
-  
-  const formatDate = (dateStr) => {
-    if (!dateStr) return "Awaiting release";
-    const d = new Date(dateStr);
-    return d.toLocaleDateString("en-GB", { day: '2-digit', month: 'short', year: 'numeric' });
-  };
 
   if (loading) return <div className="flex justify-center items-center h-64 text-gray-500">Loading Earnings...</div>;
 
